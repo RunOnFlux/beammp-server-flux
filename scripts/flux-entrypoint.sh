@@ -152,7 +152,7 @@ console_writer() {
 # bans depend on it.
 install_flux_admin() {
   rm -rf "${d}/Resources/Server/FluxAdmin.flux-new"
-  cp -r /opt/flux/FluxAdmin "${d}/Resources/Server/FluxAdmin.flux-new" \
+  cp -R /opt/flux/FluxAdmin "${d}/Resources/Server/FluxAdmin.flux-new" \
     && rm -rf "${d}/Resources/Server/FluxAdmin" \
     && mv "${d}/Resources/Server/FluxAdmin.flux-new" "${d}/Resources/Server/FluxAdmin"
   rm -rf "${d}/flux/plugins-disabled/FluxAdmin"
@@ -272,7 +272,7 @@ wait_for_generation() {
     nap 1
     if [ "${console_open}" = "1" ]; then
       log="$(flux_game_log)"
-      if [ -n "${log}" ] && tail -n 5 "${log}" 2>/dev/null | grep -q '\] Shutdown\.$'; then
+      if [ -n "${log}" ] && grep -q '\] Shutdown\.$' < <(tail -n 5 "${log}" 2>/dev/null); then
         close_console
       fi
     fi

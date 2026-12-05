@@ -225,8 +225,8 @@ kill "${webpid}" 2>/dev/null
 # Backups and restore
 check "a backup" "0" "$(status run backup manual force)"
 name="$(run backups | jq1 'print(d["backups"][0]["name"])')"
-check "the backup holds the whitelist" "yes" "$(tar -tzf "${data}/flux/backups/$(run backups | jq1 'print(d["backups"][0]["name"])')" | grep -q 'flux/whitelist.json' && echo yes)"
-check "the backup holds the config and plugins, not the client mods" "yes no" "$(tar -tzf "${data}/flux/backups/${name}" | grep -q 'Resources/Server/Loose' && echo yes) $(tar -tzf "${data}/flux/backups/${name}" | grep -q 'Resources/Client' && echo yes || echo no)"
+check "the backup holds the whitelist" "yes" "$(grep -q 'flux/whitelist.json' < <(tar -tzf "${data}/flux/backups/$(run backups | jq1 'print(d["backups"][0]["name"])')") && echo yes)"
+check "the backup holds the config and plugins, not the client mods" "yes no" "$(grep -q 'Resources/Server/Loose' < <(tar -tzf "${data}/flux/backups/${name}") && echo yes) $(grep -q 'Resources/Client' < <(tar -tzf "${data}/flux/backups/${name}") && echo yes || echo no)"
 rm -rf "${data}/Resources/Server/Loose"
 check "a restore is accepted" "0" "$(status run restore "${name}")"
 check "and applied before the next start" "True" "$(run apply-restore | jq1 'print(bool(d["safetyBackup"]))')"
